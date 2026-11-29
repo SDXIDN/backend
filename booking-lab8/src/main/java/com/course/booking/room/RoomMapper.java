@@ -1,0 +1,27 @@
+package com.course.booking.room;
+
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
+
+@Mapper(componentModel = "spring")
+public interface RoomMapper {
+
+    @Mapping(source = "venue.id", target = "venueId")
+    RoomDto toDto(RoomEntity entity);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "venue", ignore = true)
+    RoomEntity toEntity(RoomRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "venue", ignore = true)
+    void updateEntity(RoomRequest request, @MappingTarget RoomEntity entity);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "venue", ignore = true)
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    void patchEntity(RoomPatchRequest request, @MappingTarget RoomEntity entity);
+}
