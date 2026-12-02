@@ -1,0 +1,89 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-amenities
+      author: student
+      changes:
+        - createTable:
+            tableName: amenities
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_amenities_name
+        - createTable:
+            tableName: room_amenities
+            columns:
+              - column:
+                  name: room_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_room_amenities
+                    nullable: false
+              - column:
+                  name: amenity_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_room_amenities
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: room_amenities
+            baseColumnNames: room_id
+            constraintName: fk_room_amenities_room
+            referencedTableName: rooms
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: room_amenities
+            baseColumnNames: amenity_id
+            constraintName: fk_room_amenities_amenity
+            referencedTableName: amenities
+            referencedColumnNames: id
+        - createIndex:
+            tableName: room_amenities
+            indexName: idx_room_amenities_amenity_id
+            columns:
+              - column:
+                  name: amenity_id
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Wi-Fi}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Projector}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Whiteboard}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Air conditioning}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Coffee machine}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Sound system}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Video conferencing}
+        - insert:
+            tableName: amenities
+            columns:
+              - column: {name: name, value: Wheelchair access}
