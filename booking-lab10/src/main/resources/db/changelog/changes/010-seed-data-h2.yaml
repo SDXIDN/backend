@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-seed-h2
+      author: student
+      context: seed
+      dbms: h2
+      comment: >
+        Великий обсяг даних для ЛР9 (N+1, пагінація): 50 закладів, 500 кімнат, 2000 клієнтів,
+        50000 бронювань, 5000 відгуків. Дані детерміновані, без перетинів бронювань в одній кімнаті.
+        Вмикається контекстом seed (spring.liquibase.contexts=seed).
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO venues (name, address, city)
+              SELECT 'Seed Venue ' || CAST(X AS VARCHAR), 'Seed Street ' || CAST(X AS VARCHAR), CASE X % 5 WHEN 0 THEN 'Chernivtsi' WHEN 1 THEN 'Kyiv' WHEN 2 THEN 'Lviv' WHEN 3 THEN 'Odesa' ELSE 'Kharkiv' END
+              FROM SYSTEM_RANGE(1, 50)
+        - sql:
+            sql: |
+              INSERT INTO rooms (name, capacity, hourly_price, venue_id)
+              SELECT 'Seed Room ' || CAST(v.id AS VARCHAR) || '-' || CAST(X AS VARCHAR),
+                     5 + (v.id * 7 + X * 13) % 96,
+                     CAST(100 + ((v.id * 31 + X * 17) % 40) * 10 AS NUMERIC(10,2)),
+                     v.id
+              FROM venues v CROSS JOIN SYSTEM_RANGE(1, 10)
+              WHERE v.name LIKE 'Seed Venue %'
+        - sql:
+            sql: |
+              INSERT INTO customers (full_name, email, phone)
+              SELECT 'Seed Customer ' || CAST(X AS VARCHAR), 'seed.customer' || CAST(X AS VARCHAR) || '@example.com', '+38050' || LPAD(CAST(X AS VARCHAR), 7, '0')
+              FROM SYSTEM_RANGE(1, 2000)
+        - sql:
+            sql: |
+              INSERT INTO bookings (room_id, customer_id, start_time, end_time, status)
+              SELECT r.id, c.id,
+                     DATEADD('HOUR', r.id % 6, DATEADD('DAY', X, TIMESTAMP '2026-01-01 08:00:00')),
+                     DATEADD('HOUR', (r.id % 6) + 2, DATEADD('DAY', X, TIMESTAMP '2026-01-01 08:00:00')),
+                     CASE X % 4 WHEN 0 THEN 'CANCELLED' WHEN 1 THEN 'PENDING' ELSE 'CONFIRMED' END
+              FROM rooms r
+              CROSS JOIN SYSTEM_RANGE(1, 100)
+              JOIN customers c ON c.email = 'seed.customer' || CAST(1 + (r.id * 7 + X * 3) % 2000 AS VARCHAR) || '@example.com'
+              WHERE r.name LIKE 'Seed Room %'
+        - sql:
+            sql: |
+              INSERT INTO reviews (room_id, customer_id, rating, comment)
+              SELECT r.id, c.id, 1 + (r.id + X) % 5, 'Seed review ' || CAST(X AS VARCHAR)
+              FROM rooms r
+              CROSS JOIN SYSTEM_RANGE(1, 10)
+              JOIN customers c ON c.email = 'seed.customer' || CAST(1 + (r.id * 7 + X * 3) % 2000 AS VARCHAR) || '@example.com'
+              WHERE r.name LIKE 'Seed Room %'
+        - sql:
+            sql: |
+              INSERT INTO room_amenities (room_id, amenity_id)
+              SELECT r.id, a.id
+              FROM rooms r
+              JOIN amenities a ON (r.id + a.id) % 3 = 0
+              WHERE r.name LIKE 'Seed Room %'

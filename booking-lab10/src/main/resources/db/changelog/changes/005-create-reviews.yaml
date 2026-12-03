@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-reviews
+      author: student
+      changes:
+        - createTable:
+            tableName: reviews
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: comment
+                  type: VARCHAR(1000)
+        - addForeignKeyConstraint:
+            baseTableName: reviews
+            baseColumnNames: room_id
+            constraintName: fk_reviews_room
+            referencedTableName: rooms
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: reviews
+            baseColumnNames: customer_id
+            constraintName: fk_reviews_customer
+            referencedTableName: customers
+            referencedColumnNames: id
+        - createIndex:
+            tableName: reviews
+            indexName: idx_reviews_room_id
+            columns:
+              - column:
+                  name: room_id
+        - createIndex:
+            tableName: reviews
+            indexName: idx_reviews_customer_id
+            columns:
+              - column:
+                  name: customer_id
+        - sql:
+            sql: ALTER TABLE reviews ADD CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5)

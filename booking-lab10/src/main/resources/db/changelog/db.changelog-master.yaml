@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-venues.yaml
+  - include:
+      file: db/changelog/changes/002-create-rooms.yaml
+  - include:
+      file: db/changelog/changes/003-create-customers.yaml
+  - include:
+      file: db/changelog/changes/004-create-bookings.yaml
+  - include:
+      file: db/changelog/changes/005-create-reviews.yaml
+  - include:
+      file: db/changelog/changes/006-create-customer-profiles.yaml
+  - include:
+      file: db/changelog/changes/007-create-amenities.yaml
+  - include:
+      file: db/changelog/changes/008-create-booking-attempts.yaml
+  - include:
+      file: db/changelog/changes/009-seed-data-postgresql.yaml
+  - include:
+      file: db/changelog/changes/010-seed-data-h2.yaml
