@@ -1,0 +1,7 @@
+fullName,email,phone
+Olena Shevchenko,olena.shevchenko@example.com,+380501234567
+Ivan Petrenko,ivan.petrenko@example.com,
+Maria Koval,maria.koval@example.com,+380671112233
+Broken Row Without Email,not-an-email,+380501111111
+just-one-column
+Ivan Duplicate,ivan.petrenko@example.com,+380502222222

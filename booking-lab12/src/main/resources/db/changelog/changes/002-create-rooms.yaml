@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-rooms
+      author: student
+      changes:
+        - createTable:
+            tableName: rooms
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: capacity
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hourly_price
+                  type: NUMERIC(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: venue_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: rooms
+            baseColumnNames: venue_id
+            constraintName: fk_rooms_venue
+            referencedTableName: venues
+            referencedColumnNames: id
+        - createIndex:
+            tableName: rooms
+            indexName: idx_rooms_venue_id
+            columns:
+              - column:
+                  name: venue_id
+        - sql:
+            sql: ALTER TABLE rooms ADD CONSTRAINT chk_rooms_capacity CHECK (capacity >= 1)
+        - sql:
+            sql: ALTER TABLE rooms ADD CONSTRAINT chk_rooms_price CHECK (hourly_price > 0)

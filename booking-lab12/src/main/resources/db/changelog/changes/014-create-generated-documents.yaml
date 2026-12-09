@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-create-generated-documents
+      author: student
+      comment: Збережені PDF-документи для ідемпотентності (ЛР12 пп.7-8). Унікальність (doc_type, doc_key) гарантує один документ на бізнес-ключ.
+      changes:
+        - createTable:
+            tableName: generated_documents
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: doc_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: doc_key
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_name
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: BYTEA
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sha256
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: generated_documents
+            columnNames: doc_type, doc_key
+            constraintName: uq_generated_documents_type_key
